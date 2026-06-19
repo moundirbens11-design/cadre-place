@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadre place </title>
+   <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* نظام الألوان الفخم والمظلم (Luxury Dark) */
+        :root {
+            --bg-dark: #0b0c10;       /* خلفية الموقع الأساسية - أسود فاخر */
+            --panel-bg: #1f2128;      /* خلفية كرت اللوحات واستمارة الطلب */
+            --border-color: #323643;  /* لون الحدود والفواصل */
+            --accent-blue: #d4af37;    /* اللون الذهبي الفخم للأزرار والعناوين */
+            --accent-green: #c5a059;   /* لون ذهبي مطفي للأسعار وتأكيد الطلب */
+            --text-white: #f5f5f7;     /* لون النصوص والخطوط */
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            margin: 0; padding: 0; overflow-x: hidden;
+        }
+
+        header {
+            padding: 50px 20px;
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
+            background: linear-gradient(180deg, var(--panel-bg) 0%, var(--bg-dark) 100%);
+        }
+
+        header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            color: var(--accent-blue);
+            margin: 0;
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+
+        h2 { border-right: 5px solid var(--accent-blue); padding-right: 15px; margin-bottom: 30px; font-size: 1.6rem; color: var(--accent-blue); }
+
+        .custom-order-box {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(31, 33, 40, 0.8) 100%);
+            border: 2px dashed var(--accent-blue);
+            padding: 30px;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 40px;
+        }
+
+        .custom-btn {
+            background: linear-gradient(90deg, #d4af37, #aa8413);
+            color: #060913; border: none; padding: 15px 35px;
+            border-radius: 8px; font-weight: bold; font-size: 1.1rem; cursor: pointer; transition: 0.3s;
+        }
+        .custom-btn:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 50px; }
+
+        .card {
+            background-color: var(--panel-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .card:hover { border-color: var(--accent-blue); transform: translateY(-8px); box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+        .card img { width: 100%; height: 380px; object-fit: cover; }
+        .card-body { padding: 20px; text-align: center; }
+        .card-body h3 { margin-top: 0; font-size: 1.3rem; }
+
+        .buy-trigger {
+            background: linear-gradient(90deg, #d4af37, #b89324);
+            color: #0b0c10; border: none; padding: 12px 25px;
+            border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.2s;
+        }
+        .buy-trigger:hover { filter: brightness(1.1); }
+
+        #order-panel {
+            display: none;
+            background-color: var(--panel-bg);
+            padding: 40px;
+            border-radius: 15px;
+            border: 2px solid var(--accent-blue);
+            margin-top: 50px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; margin-bottom: 10px; color: #94a3b8; font-weight: bold; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 12px; background: #0b0c10; border: 1px solid var(--border-color);
+            border-radius: 8px; color: white; font-size: 1rem; box-sizing: border-box; outline: none;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--accent-blue); }
+
+        .form-group input[type="file"] {
+            padding: 10px; background: #1f2128; border: 2px dashed #454b5e; cursor: pointer;
+        }
+
+        .preview-img {
+            display: none; width: 100%; max-height: 300px; object-fit: contain;
+            margin-top: 15px; border-radius: 8px; border: 1px solid var(--accent-blue);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .price-display {
+            background: rgba(197, 160, 89, 0.1); border: 1px solid var(--accent-green);
+            padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 30px;
+        }
+        .price-display p { margin: 0 0 5px 0; color: #94a3b8; }
+        .price-display strong { font-size: 2.5rem; color: var(--accent-green); }
+
+        .final-btn {
+            background: linear-gradient(90deg, #c5a059, #d4af37); color: #060913; width: 100%; padding: 18px; border: none;
+            border-radius: 10px; font-size: 1.3rem; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .final-btn:hover { box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); transform: translateY(-2px); }
+
+        .selected-badge {
+            background: var(--accent-blue); color: #060913; display: inline-block; padding: 6px 18px;
+            border-radius: 20px; margin-bottom: 20px; font-weight: bold;
+        }
+
+        #upload-group { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Cadre place</h1>
+        <p>اختر لوحتك الأسطورية أو ارفع تصميمك الخاص وسيتكفل الموقع بحساب الثمن وتأكيد طلبك فوراً</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="custom-order-box">
+            <h3 style="margin-top:0;">اضغط هنا إذا كنت تريد طباعة لوحة من اختيارك وصورتك الخاصة 👇</h3>
+            <button class="custom-btn" onclick="openCustomOrder()">✨ اطلب لوحة بصورتك الخاصة</button>
+        </div>
+
+        <h2>🔥 معرض اللوحات الجاهزة</h2>
+        <div class="grid" id="gallery-grid">
+            <p style="text-align:center; grid-column: 1/-1; color: #64748b;">جاري جلب اللوحات من السحابة...</p>
+        </div>
+
+        <div id="order-panel">
+            <h2 style="text-align: center; border: none; margin-top: 0;">🛒 إتمام طلب الشراء</h2>
+            
+            <div id="selected-info" class="selected-badge">اللوحة المختارة: </div>
+
+            <form id="tg-order-form" onsubmit="sendOrderToTelegram(event)">
+                <input type="hidden" id="product-name">
+                <input type="hidden" id="final-price-hidden" value="0 دج">
+
+                <div class="form-group" id="upload-group">
+                    <label style="color: var(--accent-blue);">📸 ارفع الصورة التي تريد طباعتها هنا:</label>
+                    <input type="file" id="customer-file" accept="image/*" onchange="previewUploadedImage(event)">
+                    <img id="image-live-preview" class="preview-img" alt="معاينة الصورة المرفوعة">
+                </div>
+
+                <div class="form-group">
+                    <label>📏 حدد المقاس الذي تريده (سنتمتر):</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="number" id="width" placeholder="العرض (مثال: 40)" required oninput="calculate()">
+                        <span style="align-self: center; color: var(--accent-blue); font-weight: bold;">×</span>
+                        <input type="number" id="height" placeholder="الطول (مثال: 40)" required oninput="calculate()">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>🚚 خيار التوصيل:</label>
+                    <select id="shipping-method" required onchange="calculate()">
+                        <option value="" disabled selected>اختر طريقة التوصيل المفضلة</option>
+                        <option value="office">توصيل إلى مكتب شركة الشحن (+300 دج)</option>
+                        <option value="home">توصيل إلى باب المنزل (+700 دج)</option>
+                    </select>
+                </div>
+
+                <div class="price-display">
+                    <p>الثمن الإجمالي (اللوحة + التوصيل):</p>
+                    <strong id="price-tag">0</strong> <span style="color: var(--accent-green); font-weight: bold; font-size: 1.2rem;">دج</span>
+                </div>
+
+                <div class="form-group">
+                    <label>الاسم الكامل:</label>
+                    <input type="text" id="cust-name" required placeholder="أدخل اسمك">
+                </div>
+
+                <div class="form-group">
+                    <label>رقم الهاتف:</label>
+                    <input type="tel" id="cust-phone" required placeholder="05XXXXXXXX">
+                </div>
+
+                <div class="form-group">
+                    <label>الولاية:</label>
+                    <select id="cust-region" required>
+                        <option value="" disabled selected>اختر ولايتك</option>
+                        <option value="01- أدرار">01- أدرار</option>
+                        <option value="02- الشلف">02- الشلف</option>
+                        <option value="03- الأغواط">03- الأغواط</option>
+                        <option value="04- أم البواقي">04- أم البواقي</option>
+                        <option value="05- باتنة">05- باتنة</option>
+                        <option value="06- بجاية">06- بجاية</option>
+                        <option value="07- بسكرة">07- بسكرة</option>
+                        <option value="08- بشار">08- بشار</option>
+                        <option value="09- البليدة">09- البليدة</option>
+                        <option value="10- البويرة">10- البويرة</option>
+                        <option value="11- تمنراست">11- تمنراست</option>
+                        <option value="12- تبسة">12- تبسة</option>
+                        <option value="13- تلمسان">13- تلمسان</option>
+                        <option value="14- تيارت">14- تيارت</option>
+                        <option value="15- تيزي وزو">15- تيزي وزو</option>
+                        <option value="16- الجزائر العاصمة">16- الجزائر العاصمة</option>
+                        <option value="17- الجلفة">17- الجلفة</option>
+                        <option value="18- جيجل">18- جيجل</option>
+                        <option value="19- سطيف">19- سطيف</option>
+                        <option value="20- سعيدة">20- سعيدة</option>
+                        <option value="21- سكيكدة">21- سكيكدة</option>
+                        <option value="22- سيدي بلعباس">22- سيدي بلعباس</option>
+                        <option value="23- عنابة">23- عنابة</option>
+                        <option value="24- قالمة">24- قالمة</option>
+                        <option value="25- قسنطينة">25- قسنطينة</option>
+                        <option value="26- المدية">26- المدية</option>
+                        <option value="27- مستغانم">27- مستغانم</option>
+                        <option value="28- المسيلة">28- المسيلة</option>
+                        <option value="29- معسكر">29- معسكر</option>
+                        <option value="30- ورقلة">30- ورقلة</option>
+                        <option value="31- وهران">31- وهران</option>
+                        <option value="32- البيض">32- البيض</option>
+                        <option value="33- إليزي">33- إليزي</option>
+                        <option value="34- برج بوعريريج">34- برج بوعريريج</option>
+                        <option value="35- بومرداس">35- بومرداس</option>
+                        <option value="36- الطارف">36- الطارف</option>
+                        <option value="37- تندوف">37- تندوف</option>
+                        <option value="38- تيسمسيلت">38- تيسمسيلت</option>
+                        <option value="39- الوادي">39- الوادي</option>
+                        <option value="40- خنشلة">40- خنشلة</option>
+                        <option value="41- سوق أهراس">41- سوق أهراس</option>
+                        <option value="42- تيبازة">42- تيبازة</option>
+                        <option value="43- ميلة">43- ميلة</option>
+                        <option value="44- عين الدفلى">44- عين الدفلى</option>
+                        <option value="45- النعامة">45- النعامة</option>
+                        <option value="46- عين تموشنت">46- عين تموشنت</option>
+                        <option value="47- غرداية">47- غرداية</option>
+                        <option value="48- غليزان">48- غليزان</option>
+                        <option value="49- تيميمون">49- تيميمون</option>
+                        <option value="50- برج باجي مختار">50- برج باجي مختار</option>
+                        <option value="51- أولاد جلال">51- أولاد جلال</option>
+                        <option value="52- بني عباس">52- بني عباس</option>
+                        <option value="53- عين صالح">53- عين صالح</option>
+                        <option value="54- عين قزام">54- عين قزام</option>
+                        <option value="55- تقرت">55- تقرت</option>
+                        <option value="56- المغير">56- المغير</option>
+                        <option value="57- المنيعة">57- المنيعة</option>
+                        <option value="58- جلال">58- جلال</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>العنوان السكني والبلدية بدقة:</label>
+                    <input type="text" id="cust-address" required placeholder="العنوان بدقة">
+                </div>
+
+                <button type="submit" class="final-btn">تأكيد الطلب والإرسال 🔥</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // إعدادات قاعدة البيانات Supabase الخاصة بك
+        const SUPABASE_URL = "https://tcrmuvifwcnwwvqhjmdz.supabase.co"; 
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRjcm11dmlmd2Nud3d2cWhqbWR6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4ODU2NDYsImV4cCI6MjA5NzQ2MTY0Nn0.iDR8Yq3FTCez8KPtRoJcHNfCcZujSc20BsUpC3T9El4";
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        // إعدادات بوت تليغرام
+        const TELEGRAM_BOT_TOKEN = "8661470399:AAE3I9MhrmLTxsCATq1Ki6PabwcjCCpg8WM";
+        const TELEGRAM_CHAT_ID = "7500081975";
+
+       async function loadImages() {
+            try {
+                const { data, error } = await supabaseClient.from('products').select('*');
+                const grid = document.getElementById('gallery-grid');
+                if (data && data.length > 0) {
+                    grid.innerHTML = '';
+                    data.forEach(item => {
+                        // التحقق الذكي من اسم اللوحة ورابط الصورة (سواء بحروف كبيرة أو صغيرة)
+                        const productTitle = item.Title || item.title || "لوحة مميزة";
+                        const productImg = item['Image url'] || item.image_url || item.Image_url;
+
+                        grid.innerHTML += `
+                            <div class="card" onclick="openOrder('${productTitle}')">
+                                <img src="${productImg}" alt="${productTitle}">
+                                <div class="card-body">
+                                    <h3>${productTitle}</h3>
+                                    <button class="buy-trigger">شراء الآن</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    grid.innerHTML = '<p style="text-align:center; grid-column: 1/-1; color: #64748b;">لا توجد لوحات معروضة حالياً في قاعدة البيانات.</p>';
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+        loadImages();
+
+        function openOrder(name) {
+            document.getElementById('order-panel').style.display = 'block';
+            document.getElementById('upload-group').style.display = 'none';
+            document.getElementById('customer-file').required = false;
+            document.getElementById('image-live-preview').style.display = 'none';
+            document.getElementById('product-name').value = "لوحة جاهزة: " + name;
+            document.getElementById('selected-info').innerText = "اللوحة المختارة: " + name;
+            resetFormCalculations();
+            document.getElementById('order-panel').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function openCustomOrder() {
+            document.getElementById('order-panel').style.display = 'block';
+            document.getElementById('upload-group').style.display = 'block';
+            document.getElementById('customer-file').required = true;
+            document.getElementById('image-live-preview').style.display = 'none';
+            document.getElementById('product-name').value = "لوحة مخصصة (صورة من اختيار الزبون)";
+            document.getElementById('selected-info').innerText = "الطلب: لوحة مخصصة بصورتك الشخصية ✨";
+            resetFormCalculations();
+            document.getElementById('order-panel').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetFormCalculations() {
+            document.getElementById('width').value = '';
+            document.getElementById('height').value = '';
+            document.getElementById('shipping-method').selectedIndex = 0;
+            document.getElementById('price-tag').innerText = '0';
+            document.getElementById('final-price-hidden').value = '0 دج';
+        }
+
+        function previewUploadedImage(event) {
+            const input = event.target;
+            const preview = document.getElementById('image-live-preview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // الدالة المحسنة لحساب السعر بدقة وحماية العرض من الأرقام العشوائية قبل الإدخال الكامل
+        function calculate() {
+            const w = parseFloat(document.getElementById('width').value);
+            const h = parseFloat(document.getElementById('height').value);
+            const shippingSelect = document.getElementById('shipping-method').value;
+            const priceTag = document.getElementById('price-tag');
+            const hiddenPrice = document.getElementById('final-price-hidden');
+
+            if (w > 0 && h > 0) {
+                let area = (w * h) / 10000; // المساحة بالمتر المربع
+                let basePrice = area * 10000; // 11,000 دج للمتر المربع الواحد
+
+                // شرط خاص لمقاس 40×40 سم (1600 دج)
+                if (w === 40 && h === 40) { 
+                    basePrice = 1600; 
+                }
+
+                // حساب قيمة التوصيل الإضافية بناء على الاختيار الحالي
+                let shippingCost = 0;
+                if (shippingSelect === 'office') {
+                    shippingCost = 300;
+                } else if (shippingSelect === 'home') {
+                    shippingCost = 700;
+                }
+
+                let finalPrice = Math.round(basePrice + shippingCost);
+                
+                priceTag.innerText = finalPrice.toLocaleString('fr-FR');
+                hiddenPrice.value = finalPrice + " دج";
+            } else {
+                priceTag.innerText = '0';
+                hiddenPrice.value = '0 دج';
+            }
+        }
+
+        async function sendOrderToTelegram(event) {
+            event.preventDefault();
+
+            const pName = document.getElementById('product-name').value;
+            const pWidth = document.getElementById('width').value;
+            const pHeight = document.getElementById('height').value;
+            const pPrice = document.getElementById('final-price-hidden').value;
+            const shippingSelect = document.getElementById('shipping-method').value;
+            const cName = document.getElementById('cust-name').value;
+            const cPhone = document.getElementById('cust-phone').value;
+            const cRegion = document.getElementById('cust-region').value;
+            const cAddress = document.getElementById('cust-address').value;
+            const fileInput = document.getElementById('customer-file');
+
+            let shipText = shippingSelect === 'home' ? '🏠 توصيل إلى باب المنزل (+700 دج)' : '📦 توصيل إلى مكتب شركة الشحن (+300 دج)';
+
+            const messageText = `📦 *طلب شراء جديد من متجر Cadre Place* 📦\n\n` +
+                                `🔹 *النوع:* ${pName}\n` +
+                                `📏 *المقاس:* ${pWidth} × ${pHeight} سم\n` +
+                                `🚚 *نوع التوصيل المطلوب:* ${shipText}\n` +
+                                `💰 *السعر الإجمالي المالي:* ${pPrice}\n\n` +
+                                `👤 *الزبون:* ${cName}\n` +
+                                `📞 *الهاتف:* ${cPhone}\n` +
+                                `📍 *الولاية:* ${cRegion}\n` +
+                                `🏠 *العنوان الكامل للزبون:* ${cAddress}`;
+
+            try {
+                if (fileInput.files && fileInput.files[0]) {
+                    const formData = new FormData();
+                    formData.append('chat_id', TELEGRAM_CHAT_ID);
+                    formData.append('document', fileInput.files[0]);
+                    formData.append('caption', messageText);
+                    formData.append('parse_mode', 'Markdown');
+
+                    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                } else {
+                    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: TELEGRAM_CHAT_ID,
+                            text: messageText,
+                            parse_mode: 'Markdown'
+                        })
+                    });
+                }
+
+                alert('تم إرسال طلبك بنجاح! سنتصل بك قريباً عبر الهاتف لتأكيده.');
+                document.getElementById('tg-order-form').reset();
+                document.getElementById('order-panel').style.display = 'none';
+            } catch (error) {
+                alert('حدث خطأ غير متوقع أثناء إرسال الطلب، يرجى المحاولة لاحقاً.');
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>
